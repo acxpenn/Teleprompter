@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="A professional teleprompter app with adjustable scroll speed, mirror mode, and 360° rotation. Works on iOS and Android.">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TelePrompt Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== EDITOR VIEW ===== -->
+  <div id="editor-view" class="view active">
+    <header class="editor-header">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#7c4dff"/></linearGradient></defs>
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <h1>TelePrompt <span class="accent">Pro</span></h1>
+      </div>
+    </header>
+
+    <main class="editor-main">
+      <div class="script-area">
+        <label for="script-input" class="section-label">Your Script</label>
+        <textarea id="script-input" placeholder="Paste or type your script here…" spellcheck="false"></textarea>
+      </div>
+
+      <div class="settings-panel">
+        <h2 class="section-label">Settings</h2>
+
+        <div class="setting-group">
+          <label for="speed-slider">Scroll Speed</label>
+          <div class="slider-row">
+            <input type="range" id="speed-slider" min="1" max="20" value="5" step="1">
+            <span id="speed-value" class="slider-value">5</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="font-size-slider">Font Size</label>
+          <div class="slider-row">
+            <input type="range" id="font-size-slider" min="16" max="80" value="36" step="2">
+            <span id="font-size-value" class="slider-value">36px</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="countdown-slider">Countdown (seconds)</label>
+          <div class="slider-row">
+            <input type="range" id="countdown-slider" min="0" max="10" value="3" step="1">
+            <span id="countdown-value" class="slider-value">3</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="rotation-slider">Rotation</label>
+          <div class="slider-row">
+            <input type="range" id="rotation-slider" min="0" max="360" value="0" step="1">
+            <span id="rotation-value" class="slider-value">0°</span>
+          </div>
+        </div>
+
+        <div class="setting-group toggle-group">
+          <label for="mirror-toggle">Mirror Mode</label>
+          <button id="mirror-toggle" class="toggle-btn" aria-pressed="false" role="switch">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+
+        <div class="setting-group toggle-group">
+          <label for="color-toggle">Light Text</label>
+          <button id="color-toggle" class="toggle-btn active" aria-pressed="true" role="switch">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+      </div>
+
+      <button id="start-btn" class="start-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Start Prompter
+      </button>
+    </main>
+  </div>
+
+  <!-- ===== PROMPTER VIEW ===== -->
+  <div id="prompter-view" class="view">
+    <!-- Countdown overlay -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <span id="countdown-number" class="countdown-number"></span>
+    </div>
+
+    <!-- Guide line -->
+    <div class="guide-line"></div>
+
+    <!-- Scrolling text container -->
+    <div id="scroll-wrapper" class="scroll-wrapper">
+      <div id="prompt-text" class="prompt-text"></div>
+    </div>
+
+    <!-- Floating control bar -->
+    <div id="control-bar" class="control-bar">
+      <button id="ctrl-exit" class="ctrl-btn" title="Exit (Esc)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button id="ctrl-restart" class="ctrl-btn" title="Restart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+      <button id="ctrl-slower" class="ctrl-btn" title="Slower (↓)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button id="ctrl-playpause" class="ctrl-btn play-btn" title="Play / Pause (Space)">
+        <svg id="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button id="ctrl-faster" class="ctrl-btn" title="Faster (↑)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button id="ctrl-mirror" class="ctrl-btn" title="Mirror (M)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 3"/></svg>
+      </button>
+      <button id="ctrl-fullscreen" class="ctrl-btn" title="Fullscreen (F)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+      <div class="speed-indicator" id="speed-indicator">Speed: <span id="ctrl-speed-val">5</span></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
